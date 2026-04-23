@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>CCMZ Youth Registration — Covenant Mega Chapel Youths</title>
+    <meta name="description"
+        content="Join the CCMZ fam! Register with Covenant Mega Chapel Youths — the next generation." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* ============ RESET & BASE ============ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --gold: #FFD700;
+            --accent: #FFA500;
+            --white: #FFFFFF;
+            --muted: #888888;
+            --card-bg: #141414;
+            --border: rgba(255, 215, 0, 0.2);
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            background: var(--bg);
+            color: var(--white);
+            font-family: var(--font-body);
+            font-size: 16px;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+        }
+
+        /* ============ APP SHELL ============ */
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        /* ============ PROGRESS BAR ============ */
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--accent));
+            transition: width 0.6s cubic-bezier(.4, 0, .2, 1);
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+        }
+
+        /* ============ PAGE CONTAINER ============ */
+        .pages-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 24px 100px;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateX(60px);
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .page.exit-left {
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+            color: #000;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.2s;
+            letter-spacing: 0.3px;
+            min-height: 52px;
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+            min-height: 48px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--white);
+            border-color: var(--border);
+        }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            gap: 12px;
+        }
+
+        .nav-row .btn-gold {
+            flex: 1;
+            max-width: 180px;
+        }
+
+        /* ============ INPUTS ============ */
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--white);
+        }
+
+        .field .sublabel {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: -4px;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--white);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            min-height: 52px;
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #555;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.12);
+        }
+
+        .field select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='%23FFD700'%3E%3Cpath d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .field select option {
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .field textarea {
+            resize: none;
+            min-height: 100px;
+        }
+
+        .field.error input,
+        .field.error select,
+        .field.error textarea {
+            border-color: #ff4444;
+        }
+
+        .field .error-msg {
+            color: #ff4444;
+            font-size: 0.82rem;
+            margin-top: 6px;
+        }
+
+        /* ============ HEADER ============ */
+        .page-header h2 {
+            font-size: 1.55rem;
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        /* ============ PAGE 1 — WELCOME ============ */
+        .welcome-logo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            display: block;
+            border: 3px solid var(--border);
+            background: var(--card-bg);
+        }
+
+        .logo-fallback {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--gold);
+            border: 3px solid var(--border);
+            background: var(--card-bg);
+        }
+
+        .welcome-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 4px;
+            animation: fadeUp 0.8s 0.3s backwards;
+        }
+
+        .welcome-subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 1rem;
+            margin-bottom: 24px;
+            animation: fadeUp 0.8s 0.5s backwards;
+        }
+
+        .welcome-body {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 20px;
+            font-size: 0.97rem;
+            line-height: 1.75;
+            margin-bottom: 32px;
+            animation: fadeUp 0.8s 0.7s backwards;
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-body p {
+            margin-bottom: 4px;
+        }
+
+        .welcome-start {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            animation: fadeUp 0.8s 0.9s backwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ PARTICLES (Welcome BG) ============ */
+        #particles-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ MULTI-SELECT PILLS ============ */
+        .pills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1.5px solid var(--border);
+            background: var(--card-bg);
+            color: var(--white);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            user-select: none;
+        }
+
+        .pill:hover {
+            border-color: var(--gold);
+        }
+
+        .pill.selected {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.15));
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.15);
+        }
+
+        /* ============ COLOR SWATCHES ============ */
+        .swatches-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .swatch {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .swatch.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px rgba(255, 215, 0, 0.35);
+        }
+
+        .swatch.selected::after {
+            content: '✓';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ============ PAPER PLANE ============ */
+        .plane-container {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            z-index: 90;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .plane-trail {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 14px);
+            opacity: 0.35;
+            transition: width 0.8s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .plane-svg {
+            position: absolute;
+            bottom: 16px;
+            transition: left 0.8s cubic-bezier(.4, 0, .2, 1);
+            animation: bobbing 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.4));
+        }
+
+        @keyframes bobbing {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-8deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(-3deg);
+            }
+        }
+
+        .plane-svg.celebrate {
+            animation: planeCelebrate 1s ease-in-out;
+        }
+
+        @keyframes planeCelebrate {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            25% {
+                transform: rotate(360deg) scale(1.3);
+            }
+
+            50% {
+                transform: rotate(720deg) scale(1);
+            }
+
+            100% {
+                transform: rotate(720deg) scale(1) translateY(-5px);
+            }
+        }
+
+        /* ============ TOAST ============ */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--gold);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============ ERROR TOAST ============ */
+        .error-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #1a0000;
+            border: 1px solid #ff4444;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            color: #ff6666;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+
+        .error-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============ THANK YOU (Page 8) ============ */
+        .thankyou-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.12), rgba(255, 165, 0, 0.08));
+            border: 1.5px solid var(--gold);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            margin: 24px 0;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+            }
+        }
+
+        .thankyou-card .name {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--gold);
+        }
+
+        .thankyou-body {
+            line-height: 1.8;
+            font-size: 0.97rem;
+            margin-bottom: 20px;
+        }
+
+        .share-btn {
+            margin-top: 12px;
+        }
+
+        /* ============ BG DECORATIONS ============ */
+        .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--gold);
+            top: -100px;
+            right: -80px;
+        }
+
+        .bg-glow-2 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent);
+            bottom: 60px;
+            left: -100px;
+        }
+
+        /* Floating emojis for page 4 */
+        .floating-emojis {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 1.4rem;
+            opacity: 0.12;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0.12;
+            }
+
+            100% {
+                transform: translateY(-60px) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* Small fun text */
+        .fun-text {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        /* Submit btn extra */
+        .btn-submit {
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--gold), var(--accent), var(--gold));
+            z-index: -1;
+            animation: shimmer 2s linear infinite;
+            background-size: 200% 100%;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* instruction text */
+        .instruction {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        /* inline two-col */
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* scrollbar */
+        .page::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .page::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .page::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <!-- PROGRESS BAR -->
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 12.5%"></div>
+        </div>
+
+        <!-- PAGES -->
+        <div class="pages-wrapper">
+
+            <!-- ======= PAGE 1: WELCOME ======= -->
+            <div class="page active" data-page="1">
+                <canvas id="particles-canvas"></canvas>
+                <div class="page-content"
+                    style="display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;flex:1;">
+                    <img src="logo.jpg" alt="CCMZ Logo" class="welcome-logo" id="logoImg"
+                        onerror="document.getElementById('logoImg').style.display='none';document.getElementById('logoFallback').style.display='flex';" />
+                    <div class="logo-fallback" id="logoFallback">CCMZ</div>
+
+                    <h1 class="welcome-title">✨ Welcome to CCMZ ✨</h1>
+                    <p class="welcome-subtitle">Covenant Mega Chapel Youths</p>
+
+                    <div class="welcome-body">
+                        <p>Heyyy 👋 Welcome to the daniel generation 💙</p>
+                        <p>We're super excited you're here! This isn't just a form… it's your official entry into the
+                            vibe 😎</p>
+                        <p>Help us get to know you better (it'll take like 2 mins max ⏱️)</p>
+                        <p>Ready? Let's go 🚀</p>
+                    </div>
+
+                    <button class="btn-gold welcome-start" onclick="goToPage(2)">👉 Start the Vibe</button>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 2: BASIC INFO ======= -->
+            <div class="page" data-page="2">
+                <div class="bg-glow bg-glow-1"></div>
+                <div class="bg-glow bg-glow-2"></div>
+                <div class="page-content" style="flex:1;display:flex;flex-direction:column;">
+                    <div class="page-header">
+                        <h2>Let's know you 👀</h2>
+                        <p>We don't bite we promise 😌</p>
+                    </div>
+                    <div class="field" id="field-name">
+                        <label>What should we call you? 😌</label>
+                        <input type="text" id="fullName" placeholder="Your full name here..." autocomplete="name" />
+                    </div>
+                    <div class="field" id="field-phone">
+                        <label>Drop your number 📱</label>
+                        <span class="sublabel">(we won't spam you, promise 😅)</span>
+                        <input type="tel" id="phone" placeholder="+234 000 000 0000" autocomplete="tel" />
+                    </div>
+                    <div class="nav-row">
+                        <button class="btn-ghost" onclick="goToPage(1)">← Back</button>
+                        <button class="btn-gold" onclick="validateAndGo(2, 3)">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 3: LOCATION + BIRTH ======= -->
+            <div class="page" data-page="3">
+                <div class="bg-glow bg-glow-1"></div>
+                <div class="page-content" style="flex:1;display:flex;flex-direction:column;">
+                    <div class="page-header">
+                        <h2>Almost done with the basics, <span class="user-name-inline">fam</span> 🏡🎂</h2>
+                        <p></p>
+                    </div>
+                    <div class="field" id="field-address">
+                        <label>Where do you stay? 🏡</label>
+                        <input type="text" id="address" placeholder="City, Area, State..." />
+                    </div>
+                    <div class="field">
+                        <label>Your birth gist 🎂</label>
+                        <div class="row-2">
+                            <div class="field" id="field-birthMonth" style="margin-bottom:0">
+                                <select id="birthMonth">
+                                    <option value="" disabled selected>Month</option>
+                                    <option>January</option>
+                                    <option>February</option>
+                                    <option>March</option>
+                                    <option>April</option>
+                                    <option>May</option>
+                                    <option>June</option>
+                                    <option>July</option>
+                                    <option>August</option>
+                                    <option>September</option>
+                                    <option>October</option>
+                                    <option>November</option>
+                                    <option>December</option>
+                                </select>
+                            </div>
+                            <div class="field" id="field-birthDay" style="margin-bottom:0">
+                                <select id="birthDay">
+                                    <option value="" disabled selected>Day</option>
+                                    <!-- Days will be populated by JS or hardcoded -->
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                    <option>4</option>
+                                    <option>5</option>
+                                    <option>6</option>
+                                    <option>7</option>
+                                    <option>8</option>
+                                    <option>9</option>
+                                    <option>10</option>
+                                    <option>11</option>
+                                    <option>12</option>
+                                    <option>13</option>
+                                    <option>14</option>
+                                    <option>15</option>
+                                    <option>16</option>
+                                    <option>17</option>
+                                    <option>18</option>
+                                    <option>19</option>
+                                    <option>20</option>
+                                    <option>21</option>
+                                    <option>22</option>
+                                    <option>23</option>
+                                    <option>24</option>
+                                    <option>25</option>
+                                    <option>26</option>
+                                    <option>27</option>
+                                    <option>28</option>
+                                    <option>29</option>
+                                    <option>30</option>
+                                    <option>31</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-row">
+                        <button class="btn-ghost" onclick="goToPage(2)">← Back</button>
+                        <button class="btn-gold" onclick="validateAndGo(3, 4)">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 4: HOBBIES ======= -->
+            <div class="page" data-page="4">
+                <div class="floating-emojis" id="floatingEmojis"></div>
+                <div class="page-content"
+                    style="flex:1;display:flex;flex-direction:column;position:relative;z-index:1;">
+                    <div class="page-header">
+                        <h2><span class="user-name-inline">Fam</span>, tell us your vibe 🎧✨</h2>
+                        <p>Pick everything that goes hard for you 🔥</p>
+                    </div>
+                    <div class="field">
+                        <label>What do you enjoy doing? 😍</label>
+                        <p class="instruction">Tap as many as you want 👆</p>
+                        <div class="pills-container" id="hobbyPills">
+                            <div class="pill" data-value="🎶 Music" onclick="togglePill(this)">🎶 Music</div>
+                            <div class="pill" data-value="💻 Coding" onclick="togglePill(this)">💻 Coding</div>
+                            <div class="pill" data-value="⚽ Sports" onclick="togglePill(this)">⚽ Sports</div>
+                            <div class="pill" data-value="🎥 Content Creation" onclick="togglePill(this)">🎥 Content
+                                Creation</div>
+                            <div class="pill" data-value="📚 Reading" onclick="togglePill(this)">📚 Reading</div>
+                            <div class="pill" data-value="💼 Business" onclick="togglePill(this)">💼 Business</div>
+                            <div class="pill" data-value="✍️ Others" onclick="togglePill(this)">✍️ Others</div>
+                        </div>
+                        <div class="field" id="othersField" style="display:none;">
+                            <input type="text" id="othersText" placeholder="Tell us more..." />
+                        </div>
+                    </div>
+                    <div class="nav-row">
+                        <button class="btn-ghost" onclick="goToPage(3)">← Back</button>
+                        <button class="btn-gold" onclick="validateAndGo(4, 5)">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 5: FAVORITE COLOR ======= -->
+            <div class="page" data-page="5">
+                <div class="bg-glow bg-glow-1"></div>
+                <div class="bg-glow bg-glow-2"></div>
+                <div class="page-content" style="flex:1;display:flex;flex-direction:column;">
+                    <div class="page-header">
+                        <h2><span class="user-name-inline">Fam</span>, your aesthetic matters 🎨</h2>
+                        <p>We see you 👁️</p>
+                    </div>
+                    <div class="field">
+                        <label>What's your favorite color? 🎨</label>
+                        <div class="swatches-grid" id="swatches">
+                            <div class="swatch" style="background:#FF0000" data-color="Red"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#FF6B6B" data-color="Coral"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#FF8C00" data-color="Orange"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#FFD700" data-color="Gold"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#00C853" data-color="Green"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#00BCD4" data-color="Teal"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#2196F3" data-color="Blue"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#7C4DFF" data-color="Purple"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#E91E63" data-color="Pink"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#FFFFFF" data-color="White"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#424242" data-color="Black"
+                                onclick="selectSwatch(this)"></div>
+                            <div class="swatch" style="background:#795548" data-color="Brown"
+                                onclick="selectSwatch(this)"></div>
+                        </div>
+                    </div>
+                    <div class="field" id="field-colorText">
+                        <input type="text" id="colorText"
+                            placeholder="Or type it if it's giving specific 😭 e.g. 'dusty rose', 'cobalt blue'" />
+                    </div>
+                    <div class="nav-row">
+                        <button class="btn-ghost" onclick="goToPage(4)">← Back</button>
+                        <button class="btn-gold" onclick="validateAndGo(5, 6)">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 6: HUSTLE & PURPOSE ======= -->
+            <div class="page" data-page="6">
+                <div class="bg-glow bg-glow-1"></div>
+                <div class="page-content" style="flex:1;display:flex;flex-direction:column;">
+                    <div class="page-header">
+                        <h2>Let's talk business, <span class="user-name-inline">fam</span> 💰🔥</h2>
+                        <p>We love a youth with a bag or a plan 💼</p>
+                    </div>
+                    <div class="field" id="field-business">
+                        <label>Are you into any business or skill? 👇</label>
+                        <span class="sublabel">Tell us what you do or what you're learning — no cap, we're here for it
+                            🙌</span>
+                        <textarea id="business" rows="4"
+                            placeholder="e.g. I sell thrift clothes, I'm learning UI design, I do photography... 📸"></textarea>
+                    </div>
+                    <div class="nav-row">
+                        <button class="btn-ghost" onclick="goToPage(5)">← Back</button>
+                        <button class="btn-gold" onclick="validateAndGo(6, 7)">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 7: EMAIL + SUBMIT ======= -->
+            <div class="page" data-page="7">
+                <div class="bg-glow bg-glow-2"></div>
+                <div class="page-content" style="flex:1;display:flex;flex-direction:column;">
+                    <div class="page-header">
+                        <h2><span class="user-name-inline">Fam</span>, don't go ghost on us 😭📲</h2>
+                        <p>We promise to only send you the good stuff 💌</p>
+                    </div>
+                    <div class="field" id="field-email">
+                        <label>Your email address 📧</label>
+                        <span class="sublabel">(So we can keep you updated & plugged in)</span>
+                        <input type="email" id="email" placeholder="yourname@email.com" autocomplete="email" />
+                        <p class="fun-text">No spam. No wahala. Just vibes and updates 🙏</p>
+                    </div>
+                    <div style="flex:1;"></div>
+                    <button class="btn-gold btn-submit" id="submitBtn" onclick="handleSubmit()">✅ Submit & Join the
+                        Fam</button>
+                    <div style="margin-top:12px;">
+                        <button class="btn-ghost" style="width:100%;" onclick="goToPage(6)">← Back</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======= PAGE 8: THANK YOU ======= -->
+            <div class="page" data-page="8">
+                <div class="page-content"
+                    style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;">
+                    <img src="logo.jpg" alt="CCMZ Logo" class="welcome-logo" id="logoImg2"
+                        onerror="document.getElementById('logoImg2').style.display='none';document.getElementById('logoFallback2').style.display='flex';" />
+                    <div class="logo-fallback" id="logoFallback2">CCMZ</div>
+
+                    <h1 class="welcome-title" style="font-size:1.5rem;animation-delay:0.1s;">Welcome, <span
+                            id="thankYouName" style="color:var(--gold)">Friend</span>! 🌟</h1>
+                    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:8px 0 20px;color:var(--white);">
+                        🎉 You're officially part of the fam!</h2>
+
+                    <div class="thankyou-body" style="animation: fadeUp 0.8s 0.3s backwards;">
+                        <p>Yesss 🙌 you made it!</p>
+                        <p>We're glad you joined CCMZ 💙</p>
+                        <br />
+                        <p>Get ready for:</p>
+                        <p>✨ Impact</p>
+                        <p>🔥 Growth</p>
+                        <p>🎉 Fun</p>
+                        <p>🙏 Jesus at the center</p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /pages-wrapper -->
+
+        <!-- PAPER PLANE -->
+        <div class="plane-container">
+            <div class="plane-trail" id="planeTrail"></div>
+            <svg class="plane-svg" id="planeSvg" width="40" height="40" viewBox="0 0 64 64" fill="none"
+                xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 32L26 26L58 8L36 34L26 26" fill="var(--gold)" opacity="0.9" />
+                <path d="M26 26L30 52L36 34" fill="var(--accent)" opacity="0.7" />
+                <path d="M58 8L36 34L30 52" stroke="var(--gold)" stroke-width="1" opacity="0.4" />
+            </svg>
+        </div>
+
+        <!-- TOAST -->
+        <div class="toast" id="toast"></div>
+        <div class="error-toast" id="errorToast"></div>
+    </div>
+
+    <script>
+        // ============ CONFIG ============
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdpyL8bPzOiQblG2Og9KlYkuG0LYodCmwTB_eM-LwxAHxWnfTCsG5JrnVVafL4VAAj/exec";
+        const TOTAL_PAGES = 8;
+        let currentPage = 1;
+        let state = {
+            fullName: '', phone: '', address: '', birthMonth: '', birthDay: '',
+            hobbies: [], othersText: '', favoriteColor: '', colorText: '',
+            business: '', email: ''
+        };
+
+        // ============ INIT ============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initParticles();
+            createFloatingEmojis();
+            updatePlane();
+        });
+
+        // ============ NAVIGATION ============
+        function goToPage(num) {
+            if (num < 1 || num > TOTAL_PAGES) return;
+            const oldPage = document.querySelector(`.page[data-page="${currentPage}"]`);
+            const newPage = document.querySelector(`.page[data-page="${num}"]`);
+            if (!oldPage || !newPage) return;
+
+            // Determine direction
+            const goingForward = num > currentPage;
+
+            oldPage.classList.remove('active');
+            oldPage.classList.add(goingForward ? 'exit-left' : '');
+            oldPage.style.transform = goingForward ? 'translateX(-60px)' : 'translateX(60px)';
+            oldPage.style.opacity = '0';
+
+            newPage.style.transform = goingForward ? 'translateX(60px)' : 'translateX(-60px)';
+            newPage.style.opacity = '0';
+            newPage.classList.remove('exit-left');
+
+            // Force reflow
+            void newPage.offsetWidth;
+
+            requestAnimationFrame(() => {
+                newPage.classList.add('active');
+                newPage.style.transform = '';
+                newPage.style.opacity = '';
+            });
+
+            currentPage = num;
+            updateProgressBar();
+            updatePlane();
+            newPage.scrollTop = 0;
+
+            // Celebrate on final page
+            if (num === 8) {
+                setTimeout(() => {
+                    document.getElementById('planeSvg').classList.add('celebrate');
+                    launchConfetti();
+                }, 500);
+            }
+        }
+
+        function updateProgressBar() {
+            const pct = (currentPage / TOTAL_PAGES) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        // ============ PAPER PLANE ============
+        function updatePlane() {
+            const planeEl = document.getElementById('planeSvg');
+            const trailEl = document.getElementById('planeTrail');
+            const container = document.querySelector('.plane-container');
+            const containerWidth = container.offsetWidth;
+
+            // Position from 5% to 92%
+            const progress = (currentPage - 1) / (TOTAL_PAGES - 1);
+            const leftPct = 5 + progress * 87;
+
+            planeEl.style.left = `calc(${leftPct}% - 20px)`;
+            trailEl.style.width = `${leftPct}%`;
+        }
+
+        // ============ VALIDATION ============
+        function validateAndGo(fromPage, toPage) {
+            clearErrors();
+            let valid = true;
+
+            if (fromPage === 2) {
+                if (!getValue('fullName').trim()) { showFieldError('field-name', 'Please enter your name'); valid = false; }
+                if (!getValue('phone').trim()) { showFieldError('field-phone', 'Please enter your phone number'); valid = false; }
+            }
+            if (fromPage === 3) {
+                if (!getValue('address').trim()) { showFieldError('field-address', 'Please enter your location'); valid = false; }
+                if (!getValue('birthMonth')) { showFieldError('field-birthMonth', 'Select your birth month'); valid = false; }
+                if (!getValue('birthDay')) { showFieldError('field-birthDay', 'Select your birth day'); valid = false; }
+            }
+            if (fromPage === 4) {
+                const selected = getSelectedHobbies();
+                if (selected.length === 0) { showErrorToast('Pick at least one hobby 😅'); valid = false; }
+            }
+            if (fromPage === 5) {
+                const swatch = document.querySelector('.swatch.selected');
+                const colorTxt = getValue('colorText').trim();
+                if (!swatch && !colorTxt) { showErrorToast('Pick a color or type one in 🎨'); valid = false; }
+            }
+            if (fromPage === 6) {
+                if (!getValue('business').trim()) { showFieldError('field-business', 'Tell us something! Even "nothing yet" works 😊'); valid = false; }
+            }
+
+            if (valid) {
+                saveState();
+                showToast('Progress saved ✅');
+                // Update personalized headers after getting name (page 2)
+                if (fromPage === 2) {
+                    updatePersonalizedHeaders();
+                }
+                goToPage(toPage);
+            }
+        }
+
+        // ============ PERSONALIZED HEADERS ============
+        function updatePersonalizedHeaders() {
+            const firstName = getValue('fullName').trim().split(' ')[0];
+            if (!firstName) return;
+            document.querySelectorAll('.user-name-inline').forEach(el => {
+                el.textContent = firstName;
+            });
+        }
+
+        function getValue(id) { return document.getElementById(id).value; }
+        function showFieldError(fieldId, msg) {
+            const f = document.getElementById(fieldId);
+            if (!f) return;
+            f.classList.add('error');
+            let errEl = f.querySelector('.error-msg');
+            if (!errEl) { errEl = document.createElement('div'); errEl.className = 'error-msg'; f.appendChild(errEl); }
+            errEl.textContent = msg;
+        }
+        function clearErrors() {
+            document.querySelectorAll('.field.error').forEach(f => { f.classList.remove('error'); const e = f.querySelector('.error-msg'); if (e) e.remove(); });
+        }
+
+        // ============ HOBBIES PILLS ============
+        function togglePill(el) {
+            el.classList.toggle('selected');
+            const othersField = document.getElementById('othersField');
+            const othersPill = document.querySelector('.pill[data-value="✍️ Others"]');
+            othersField.style.display = othersPill.classList.contains('selected') ? 'block' : 'none';
+        }
+        function getSelectedHobbies() {
+            const pills = document.querySelectorAll('#hobbyPills .pill.selected');
+            let hobbies = [];
+            pills.forEach(p => {
+                if (p.dataset.value === '✍️ Others') {
+                    const txt = getValue('othersText').trim();
+                    if (txt) hobbies.push(txt);
+                } else {
+                    hobbies.push(p.dataset.value);
+                }
+            });
+            return hobbies;
+        }
+
+        // ============ COLOR SWATCHES ============
+        function selectSwatch(el) {
+            document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('colorText').value = el.dataset.color;
+        }
+
+        // ============ STATE / LOCALSTORAGE ============
+        function collectState() {
+            state.fullName = getValue('fullName');
+            state.phone = getValue('phone');
+            state.address = getValue('address');
+            state.birthMonth = getValue('birthMonth');
+            state.birthDay = getValue('birthDay');
+            state.hobbies = getSelectedHobbies();
+            state.othersText = getValue('othersText');
+            state.favoriteColor = (() => {
+                const swatch = document.querySelector('.swatch.selected');
+                return getValue('colorText').trim() || (swatch ? swatch.dataset.color : '');
+            })();
+            state.colorText = getValue('colorText');
+            state.business = getValue('business');
+            state.email = getValue('email');
+        }
+        function saveState() {
+            collectState();
+            localStorage.setItem('ccmz_form_data', JSON.stringify(state));
+        }
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('ccmz_form_data'));
+                if (!saved) return;
+                state = { ...state, ...saved };
+
+                // Restore field values
+                document.getElementById('fullName').value = state.fullName || '';
+                document.getElementById('phone').value = state.phone || '';
+                document.getElementById('address').value = state.address || '';
+                document.getElementById('birthMonth').value = state.birthMonth || '';
+                document.getElementById('birthDay').value = state.birthDay || '';
+                document.getElementById('othersText').value = state.othersText || '';
+                document.getElementById('colorText').value = state.colorText || '';
+                document.getElementById('business').value = state.business || '';
+                document.getElementById('email').value = state.email || '';
+
+                // Restore hobbies
+                if (state.hobbies && state.hobbies.length) {
+                    document.querySelectorAll('#hobbyPills .pill').forEach(p => {
+                        const selfHobbies = state.hobbies || [];
+                        if (selfHobbies.includes(p.dataset.value) || (p.dataset.value === '✍️ Others' && state.othersText)) {
+                            p.classList.add('selected');
+                        }
+                    });
+                    if (state.othersText) document.getElementById('othersField').style.display = 'block';
+                }
+
+                // Restore color swatch
+                if (state.favoriteColor) {
+                    document.querySelectorAll('.swatch').forEach(s => {
+                        if (s.dataset.color === state.favoriteColor) s.classList.add('selected');
+                    });
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        // ============ TOASTS ============
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        function showErrorToast(msg) {
+            const toast = document.getElementById('errorToast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ============ SUBMIT ============
+        async function handleSubmit() {
+            clearErrors();
+            const emailVal = getValue('email').trim();
+            if (!emailVal) { showFieldError('field-email', 'Please enter your email'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { showFieldError('field-email', 'Enter a valid email address'); return; }
+
+            saveState();
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending your vibe... 🚀';
+
+            const formData = {
+                fullName: state.fullName,
+                phone: state.phone,
+                address: state.address,
+                birthMonth: state.birthMonth,
+                birthDay: state.birthDay,
+                hobbies: (state.hobbies || []).join(', '),
+                favoriteColor: state.favoriteColor || state.colorText,
+                business: state.business,
+                email: state.email
+            };
+
+            try {
+                await submitToSheets(formData);
+                // Show name on thank you screen
+                document.getElementById('thankYouName').textContent = state.fullName || 'Friend';
+                // Clear saved data
+                localStorage.removeItem('ccmz_form_data');
+                goToPage(8);
+            } catch (err) {
+                showErrorToast("Hmm something broke 😅 Try again?");
+                btn.disabled = false;
+                btn.textContent = '✅ Submit & Join the Fam';
+            }
+        }
+
+        async function submitToSheets(formData) {
+            if (APPS_SCRIPT_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+                // Demo mode — just proceed
+                await new Promise(r => setTimeout(r, 1200));
+                return true;
+            }
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+            });
+            return true;
+        }
+
+        // ============ CONFETTI ============
+        function launchConfetti() {
+            if (typeof confetti === 'function') {
+                const end = Date.now() + 3000;
+                const colors = ['#FFD700', '#FFA500', '#FFFFFF'];
+                (function frame() {
+                    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, colors });
+                    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                })();
+            }
+        }
+
+        // ============ SHARE ============
+        function shareVibe() {
+            const text = "I just joined the CCMZ fam! ✨🔥 Covenant Mega Chapel Youths — come vibe with us!";
+            if (navigator.share) {
+                navigator.share({ title: 'CCMZ Youth', text }).catch(() => { });
+            } else {
+                navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard! 📋')).catch(() => { });
+            }
+        }
+
+        // ============ PARTICLES (Welcome BG) ============
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const COUNT = 40;
+
+            function resize() {
+                canvas.width = canvas.parentElement.offsetWidth;
+                canvas.height = canvas.parentElement.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (let i = 0; i < COUNT; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.5 + 0.5,
+                    dx: (Math.random() - 0.5) * 0.4,
+                    dy: (Math.random() - 0.5) * 0.4,
+                    alpha: Math.random() * 0.4 + 0.1
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 215, 0, ${p.alpha})`;
+                    ctx.fill();
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // ============ FLOATING EMOJIS (Page 4) ============
+        function createFloatingEmojis() {
+            const container = document.getElementById('floatingEmojis');
+            if (!container) return;
+            const emojis = ['🎵', '⭐', '🎶', '✨', '💫', '🌟', '🎤', '🏀'];
+            for (let i = 0; i < 12; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-emoji';
+                el.textContent = emojis[i % emojis.length];
+                el.style.left = Math.random() * 90 + 5 + '%';
+                el.style.animationDuration = (6 + Math.random() * 8) + 's';
+                el.style.animationDelay = (Math.random() * 10) + 's';
+                el.style.fontSize = (1 + Math.random() * 0.8) + 'rem';
+                container.appendChild(el);
+            }
+        }
+
+        // Window resize -> update plane
+        window.addEventListener('resize', () => updatePlane());
+    </script>
+</body>
+
+</html>
